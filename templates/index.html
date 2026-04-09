@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeLens AI</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <!-- Highlight.js for code syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <!-- Chart.js for complexity visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ===================== SIDEBAR ===================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <button class="icon-btn" id="toggleSidebar" title="Toggle sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6"  x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="openSearch" title="Search chats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Search panel (hidden by default) -->
+  <div class="search-panel" id="searchPanel">
+    <input type="text" id="searchInput" placeholder="Search chats…" autocomplete="off" />
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <button class="new-chat-btn" id="newChatBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    <span class="sidebar-label">New Chat</span>
+  </button>
+
+  <div class="chat-list-header sidebar-label">Chats</div>
+  <ul class="chat-list" id="chatList"></ul>
+
+  <div class="sidebar-footer">
+    <button class="icon-btn settings-btn" id="openSettings" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33
+                 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33
+                 l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4
+                 h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06
+                 A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51
+                 a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9
+                 a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span class="sidebar-label">Settings</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ===================== MAIN ===================== -->
+<main class="main" id="main">
+  <header class="main-header">
+    <h1 class="app-title">CodeLens <span class="accent">AI</span></h1>
+    <p class="app-subtitle">Complexity Visualizer &amp; Code Optimizer</p>
+  </header>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="8" y="8" width="48" height="48" rx="6"/>
+        <polyline points="20,28 28,36 44,20"/>
+      </svg>
+    </div>
+    <h2>Paste your code, get instant insights</h2>
+    <p>Analysis mode breaks down complexity with visuals &amp; resources.<br/>
+       Optimize mode rewrites your code for maximum efficiency.</p>
+    <div class="example-prompts">
+      <button class="example-chip" data-prompt="def find_duplicates(numbers):
+    n = len(numbers)
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                if numbers[i] == numbers[j]:
+                    return True
+    return False">Try example: find_duplicates O(n²)</button>
+      <button class="example-chip" data-prompt="def binary_search(arr, target):
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1">Try example: binary_search O(log n)</button>
+    </div>
+  </div>
+
+  <!-- Messages area -->
+  <div class="messages" id="messages"></div>
+
+  <!-- Input bar -->
+  <div class="input-area">
+    <!-- File preview tags appear here -->
+    <div class="attachment-preview" id="attachmentPreview"></div>
+
+    <div class="input-bar">
+      <!-- Plus / attach -->
+      <button class="input-icon-btn" id="attachBtn" title="Attach file or image">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+      <input type="file" id="fileInput" accept=".txt,.py,.js,.ts,.java,.c,.cpp,.cs,.go,.rb,.rs,.swift,.kt,.php,.html,.css,.json,.md,image/*" style="display:none" />
+
+      <textarea
+        id="messageInput"
+        placeholder="Type here… paste code or ask a question"
+        rows="1"
+      ></textarea>
+
+      <!-- Mode toggle -->
+      <div class="mode-toggle" id="modeToggle" title="Switch mode">
+        <span class="mode-label mode-explain active" id="explainLabel">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path d="M9 9a2 2 0 114 0 2 2 0 01-4 0z"/>
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a4 4 0 00-3.446 6.032l-2.261 2.26 1.414 1.415 2.261-2.261A4 4 0 1011 5z" clip-rule="evenodd"/>
+          </svg>
+          Explain
+        </span>
+        <div class="toggle-track">
+          <div class="toggle-thumb" id="toggleThumb"></div>
+        </div>
+        <span class="mode-label mode-optimize" id="optimizeLabel">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+          </svg>
+          Optimize
+        </span>
+      </div>
+
+      <!-- Send -->
+      <button class="send-btn" id="sendBtn" title="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <p class="input-hint">URLs in resources are AI-generated — always verify before visiting.</p>
+  </div>
+</main>
+
+<!-- ===================== SETTINGS MODAL ===================== -->
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal" id="settingsModal">
+    <div class="modal-header">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="closeSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <section class="settings-section">
+        <h3>Display</h3>
+        <div class="setting-row">
+          <span>Theme</span>
+          <div class="theme-toggle-group">
+            <button class="theme-btn active" id="darkModeBtn" data-theme="dark">Dark</button>
+            <button class="theme-btn" id="lightModeBtn" data-theme="light">Light</button>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section">
+        <h3>About</h3>
+        <p class="settings-info">
+          <strong>CodeLens AI</strong> — powered by Google Gemini 1.5 Flash.<br/>
+          Analyze algorithm complexity, visualize Big-O growth, and get optimized rewrites instantly.
+        </p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
